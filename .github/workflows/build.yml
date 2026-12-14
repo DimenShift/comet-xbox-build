@@ -1,0 +1,36 @@
+name: Build Levyra TV
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Unzip project
+        run: |
+          ZIP="$(ls *.zip | head -n 1)"
+          echo "Usando $ZIP"
+          unzip -q "$ZIP"
+          test -f android/gradlew
+
+      - name: Build TV debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :tv:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levyra-tv-debug
+          path: android/tv/build/outputs/apk/debug/*.apk
